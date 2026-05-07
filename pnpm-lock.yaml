@@ -38,6 +38,9 @@ importers:
       eslint-plugin-react-refresh:
         specifier: ^0.5.2
         version: 0.5.2(eslint@10.3.0)
+      eslint-plugin-simple-import-sort:
+        specifier: ^13.0.0
+        version: 13.0.0(eslint@10.3.0)
       globals:
         specifier: ^17.5.0
         version: 17.6.0
@@ -765,6 +768,14 @@ packages:
       }
     peerDependencies:
       eslint: ^9 || ^10
+
+  eslint-plugin-simple-import-sort@13.0.0:
+    resolution:
+      {
+        integrity: sha512-McAc+/Nlvcg4byY/CABGH8kqnefWBj8s3JA2okEtz8ixbECQgU46p0HkTUKa4YS7wvgGceimlc34p1nXqbWqtA==,
+      }
+    peerDependencies:
+      eslint: ">=5.0.0"
 
   eslint-scope@9.1.2:
     resolution:
@@ -1912,6 +1923,10 @@ snapshots:
       - supports-color
 
   eslint-plugin-react-refresh@0.5.2(eslint@10.3.0):
+    dependencies:
+      eslint: 10.3.0
+
+  eslint-plugin-simple-import-sort@13.0.0(eslint@10.3.0):
     dependencies:
       eslint: 10.3.0
 
