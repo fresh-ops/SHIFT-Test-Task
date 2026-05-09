@@ -1,25 +1,41 @@
 import { useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 
-import type { CreateOtpResponse } from "../api/contracts";
-import { type AuthStep } from "../models/types";
+import { createOtp } from "../api";
+import { type AuthStep, type FormInputs } from "../models/types";
 import { ConfirmForm } from "./ConfirmForm";
 import { RequestForm } from "./RequestForm";
 
 export const OtpAuth = () => {
-  const [step, setStep] = useState<AuthStep>("request");
+  const methods = useForm<FormInputs>({
+    shouldUnregister: true,
+  });
+  const [confirmedPhone, setConfirmedPhone] = useState<string | undefined>(undefined);
+  const phone = useWatch({
+    control: methods.control,
+    name: "phone",
+  });
+  const step: AuthStep = confirmedPhone && confirmedPhone === phone ? "confirm" : "request";
 
-  const onRequestSuccess = (response: CreateOtpResponse) => {
-    console.log(response);
-    setStep("confirm");
+  const onPhoneSubmit = (data: FormInputs) => {
+    console.log(data);
+    createOtp(data.phone)
+      .then(() => {
+        setConfirmedPhone(data.phone);
+      })
+      .catch((error) => console.error(error));
   };
-  const onRequestError = (error: Error) => {
-    console.error(error.message);
+
+  const onOtpSubmit = (data: FormInputs) => {
+    console.log(data);
   };
 
   return (
     <div>
-      {step === "request" && <RequestForm onSuccess={onRequestSuccess} onError={onRequestError} />}
-      {step === "confirm" && <ConfirmForm />}
+      <FormProvider {...methods}>
+        {step === "request" && <RequestForm onSubmit={onPhoneSubmit} />}
+        {step === "confirm" && <ConfirmForm onSubmit={onOtpSubmit} />}
+      </FormProvider>
     </div>
   );
 };
