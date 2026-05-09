@@ -13,7 +13,7 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ onSubmit }) => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Input {...register("phone", { required: true })} type="tel" />
-      <Input {...register("otp", { required: true })} type="number" />
+      <Input {...register("code", { required: true })} type="number" />
       <Button type="submit">Confirm</Button>
     </form>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
-import { createOtp } from "../api";
+import { createOtp, signIn } from "../api";
 import { type AuthStep, type FormInputs } from "../models/types";
 import { ConfirmForm } from "./ConfirmForm";
 import { RequestForm } from "./RequestForm";
@@ -18,7 +18,6 @@ export const OtpAuth = () => {
   const step: AuthStep = confirmedPhone && confirmedPhone === phone ? "confirm" : "request";
 
   const onPhoneSubmit = (data: FormInputs) => {
-    console.log(data);
     createOtp(data.phone)
       .then(() => {
         setConfirmedPhone(data.phone);
@@ -27,7 +26,15 @@ export const OtpAuth = () => {
   };
 
   const onOtpSubmit = (data: FormInputs) => {
-    console.log(data);
+    signIn(data.code, data.phone)
+      .then((response) => {
+        console.log(response);
+      })
+      .catch((error) => {
+        if (error instanceof Error) {
+          console.error(error.message);
+        }
+      });
   };
 
   return (
