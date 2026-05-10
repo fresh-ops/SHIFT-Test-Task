@@ -1,5 +1,11 @@
+import { Container } from "@mantine/core";
+
 import { OtpAuth } from "@/features/otp-auth";
 
 export const AuthPage = () => {
-  return <OtpAuth />;
+  return (
+    <Container py="xl">
+      <OtpAuth />
+    </Container>
+  );
 };
