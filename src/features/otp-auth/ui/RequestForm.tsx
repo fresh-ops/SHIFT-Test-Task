@@ -11,6 +11,7 @@ export const RequestForm: React.FC<RequestFormProps> = ({ onSubmit }) => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useFormContext<FormInputs>();
 
@@ -21,6 +22,10 @@ export const RequestForm: React.FC<RequestFormProps> = ({ onSubmit }) => {
         <Input.Wrapper error={errors.phone && errors.phone.message}>
           <Input
             {...register("phone", { required: "Поле является обязательным" })}
+            onChange={(e) => {
+              const sanitizedValue = e.target.value.replace(/[^\d]/g, "");
+              setValue("phone", sanitizedValue);
+            }}
             placeholder="Телефон"
             type="tel"
             error={!!errors.phone}

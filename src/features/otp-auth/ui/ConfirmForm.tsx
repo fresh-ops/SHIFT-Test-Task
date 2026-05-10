@@ -11,6 +11,7 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ onSubmit }) => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useFormContext<FormInputs>();
 
@@ -18,10 +19,19 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ onSubmit }) => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack gap="md">
         <Text>Введите проверочный код для входа в личный кабинет</Text>
-        <Input {...register("phone", { required: true })} placeholder="Телефон" type="tel" />
+        <Input
+          {...register("phone", { required: "Поле является обязательным" })}
+          onChange={(e) => {
+            const sanitizedValue = e.target.value.replace(/[^\d]/g, "");
+            setValue("phone", sanitizedValue);
+          }}
+          placeholder="Телефон"
+          type="tel"
+        />
         <Input.Wrapper error={errors.code && errors.code.message}>
           <Input
             {...register("code", {
+              required: "Код должен содержать 6 цифр",
               minLength: {
                 value: 6,
                 message: "Код должен содержать 6 цифр",
