@@ -1,3 +1,4 @@
+import { Stack, Title } from "@mantine/core";
 import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
@@ -40,8 +41,13 @@ export const OtpAuth = () => {
   return (
     <div>
       <FormProvider {...methods}>
-        {step === "request" && <RequestForm onSubmit={onPhoneSubmit} />}
-        {step === "confirm" && <ConfirmForm onSubmit={onOtpSubmit} />}
+        <Stack gap="md">
+          <Title order={1} size="h2">
+            Вход
+          </Title>
+          {step === "request" && <RequestForm onSubmit={onPhoneSubmit} />}
+          {step === "confirm" && <ConfirmForm onSubmit={onOtpSubmit} />}
+        </Stack>
       </FormProvider>
     </div>
   );
