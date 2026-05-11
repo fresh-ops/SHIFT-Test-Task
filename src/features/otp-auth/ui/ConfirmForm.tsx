@@ -1,13 +1,17 @@
 import { Button, Input, Stack, Text } from "@mantine/core";
 import { useFormContext } from "react-hook-form";
 
+import { type Timer } from "@/shared/lib/useTimer";
+
 import { type FormInputs } from "../models/types";
 
 export interface ConfirmFormProps {
+  retryTimer: Timer;
+  onRetry: () => void;
   onSubmit: (data: FormInputs) => void;
 }
 
-export const ConfirmForm: React.FC<ConfirmFormProps> = ({ onSubmit }) => {
+export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, onSubmit }) => {
   const {
     register,
     handleSubmit,
@@ -43,6 +47,14 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ onSubmit }) => {
           />
         </Input.Wrapper>
         <Button type="submit">Войти</Button>
+        {retryTimer.done && (
+          <Button variant="transparent" onClick={onRetry}>
+            Запросить код повторно
+          </Button>
+        )}
+        {!retryTimer.done && (
+          <Text c="dimmed">Запросить код повторно можно через {retryTimer.seconds} секунд</Text>
+        )}
       </Stack>
     </form>
   );
