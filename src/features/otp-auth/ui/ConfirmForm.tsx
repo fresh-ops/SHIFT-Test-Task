@@ -1,4 +1,4 @@
-import { Button, Input, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text, TextInput } from "@mantine/core";
 import { useFormContext } from "react-hook-form";
 
 import { type Timer } from "@/shared/lib/useTimer";
@@ -29,20 +29,18 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, o
           control={control}
           rules={{ required: "Поле является обязательным" }}
         />
-        <Input.Wrapper error={errors.code && errors.code.message}>
-          <Input
-            {...register("code", {
-              required: "Код должен содержать 6 цифр",
-              minLength: {
-                value: 6,
-                message: "Код должен содержать 6 цифр",
-              },
-            })}
-            placeholder="Проверочный код"
-            type="number"
-            error={!!errors.code}
-          />
-        </Input.Wrapper>
+        <TextInput
+          {...register("code", {
+            required: "Код должен содержать 6 цифр",
+            minLength: {
+              value: 6,
+              message: "Код должен содержать 6 цифр",
+            },
+          })}
+          placeholder="Проверочный код"
+          type="number"
+          error={errors.code && errors.code.message}
+        />
         <Button type="submit">Войти</Button>
         {retryTimer.done && (
           <Button variant="transparent" onClick={onRetry}>
