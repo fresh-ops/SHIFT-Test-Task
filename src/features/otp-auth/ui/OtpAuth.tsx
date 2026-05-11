@@ -25,6 +25,14 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
 
   const timer = useTimer(0);
 
+  const handleError = (error: unknown) => {
+    if (error instanceof Error) {
+      onError(error.message);
+    } else {
+      onError(String(error));
+    }
+  };
+
   const onPhoneSubmit = (data: FormInputs) => {
     createOtp(data.phone)
       .then((response) => {
@@ -36,13 +44,7 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
           onError(response.reason || "Неизвестная ошибка");
         }
       })
-      .catch((error) => {
-        if (error instanceof Error) {
-          onError(error.message);
-        } else {
-          onError(String(error));
-        }
-      });
+      .catch(handleError);
   };
 
   const onRetry = () => {
@@ -55,13 +57,7 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
           onError(response.reason || "Неизвестная ошибка");
         }
       })
-      .catch((error) => {
-        if (error instanceof Error) {
-          onError(error.message);
-        } else {
-          onError(String(error));
-        }
-      });
+      .catch(handleError);
   };
 
   const onOtpSubmit = (data: FormInputs) => {
@@ -73,13 +69,7 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
           onError(response.reason || "Неизвестная ошибка");
         }
       })
-      .catch((error) => {
-        if (error instanceof Error) {
-          onError(error.message);
-        } else {
-          onError(String(error));
-        }
-      });
+      .catch(handleError);
   };
 
   return (
