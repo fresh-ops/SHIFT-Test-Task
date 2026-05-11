@@ -7,7 +7,12 @@ import { type AuthStep, type FormInputs } from "../models/types";
 import { ConfirmForm } from "./ConfirmForm";
 import { RequestForm } from "./RequestForm";
 
-export const OtpAuth = () => {
+export interface OtpAuthProps {
+  onSuccess: (token: string) => void;
+  onError: (message: string) => void;
+}
+
+export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
   const methods = useForm<FormInputs>({
     shouldUnregister: true,
   });
@@ -20,20 +25,36 @@ export const OtpAuth = () => {
 
   const onPhoneSubmit = (data: FormInputs) => {
     createOtp(data.phone)
-      .then(() => {
-        setConfirmedPhone(data.phone);
+      .then((response) => {
+        if (response.success) {
+          setConfirmedPhone(data.phone);
+        } else {
+          onError(response.reason || "Неизвестная ошибка");
+        }
       })
-      .catch((error) => console.error(error));
+      .catch((error) => {
+        if (error instanceof Error) {
+          onError(error.message);
+        } else {
+          onError(String(error));
+        }
+      });
   };
 
   const onOtpSubmit = (data: FormInputs) => {
     signIn(data.code, data.phone)
       .then((response) => {
-        console.log(response);
+        if (response.success && "token" in response) {
+          onSuccess(response.token);
+        } else {
+          onError(response.reason || "Неизвестная ошибка");
+        }
       })
       .catch((error) => {
         if (error instanceof Error) {
-          console.error(error.message);
+          onError(error.message);
+        } else {
+          onError(String(error));
         }
       });
   };
