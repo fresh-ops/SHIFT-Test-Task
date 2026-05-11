@@ -2,6 +2,7 @@ import { Button, Input, Stack, Text } from "@mantine/core";
 import { useFormContext } from "react-hook-form";
 
 import { type Timer } from "@/shared/lib/useTimer";
+import { PhoneInput } from "@/shared/ui/PhoneInput";
 
 import { type FormInputs } from "../models/types";
 
@@ -15,7 +16,7 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, o
   const {
     register,
     handleSubmit,
-    setValue,
+    control,
     formState: { errors },
   } = useFormContext<FormInputs>();
 
@@ -23,14 +24,10 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, o
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack gap="md">
         <Text>Введите проверочный код для входа в личный кабинет</Text>
-        <Input
-          {...register("phone", { required: "Поле является обязательным" })}
-          onChange={(e) => {
-            const sanitizedValue = e.target.value.replace(/[^\d]/g, "");
-            setValue("phone", sanitizedValue);
-          }}
-          placeholder="Телефон"
-          type="tel"
+        <PhoneInput
+          name="phone"
+          control={control}
+          rules={{ required: "Поле является обязательным" }}
         />
         <Input.Wrapper error={errors.code && errors.code.message}>
           <Input

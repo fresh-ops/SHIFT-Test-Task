@@ -15,9 +15,7 @@ export interface OtpAuthProps {
 }
 
 export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
-  const methods = useForm<FormInputs>({
-    shouldUnregister: true,
-  });
+  const methods = useForm<FormInputs>();
   const [confirmedPhone, setConfirmedPhone] = useState<string | undefined>(undefined);
   const phone = useWatch({
     control: methods.control,
@@ -33,6 +31,7 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
         if (response.success) {
           setConfirmedPhone(data.phone);
           timer.restart(response.retryDelay);
+          methods.resetField("code");
         } else {
           onError(response.reason || "Неизвестная ошибка");
         }
@@ -47,13 +46,10 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
   };
 
   const onRetry = () => {
-    console.log(confirmedPhone);
     if (!confirmedPhone) return;
-    console.log(!confirmedPhone);
     createOtp(confirmedPhone)
       .then((response) => {
         if (response.success) {
-          console.log(response.retryDelay);
           timer.restart(response.retryDelay);
         } else {
           onError(response.reason || "Неизвестная ошибка");
