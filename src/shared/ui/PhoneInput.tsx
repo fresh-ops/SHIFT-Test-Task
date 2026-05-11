@@ -4,7 +4,10 @@ import { useController, type UseControllerProps } from "react-hook-form";
 type PhoneInputProps<T extends object> = UseControllerProps<T> & {};
 
 export function PhoneInput<T extends object>({ ...props }: PhoneInputProps<T>) {
-  const { field } = useController({ ...props });
+  const {
+    field,
+    fieldState: { error },
+  } = useController({ ...props });
   return (
     <TextInput
       {...field}
@@ -13,6 +16,7 @@ export function PhoneInput<T extends object>({ ...props }: PhoneInputProps<T>) {
         const sanitizedValue = sanitizeValue(e.target.value);
         field.onChange(sanitizedValue);
       }}
+      error={error && error.message}
     />
   );
 }
