@@ -22,7 +22,6 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
     name: "phone",
   });
   const step: AuthStep = confirmedPhone && confirmedPhone === phone ? "confirm" : "request";
-
   const timer = useTimer(0);
 
   const handleError = (error: unknown) => {
@@ -33,43 +32,46 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
     }
   };
 
-  const onPhoneSubmit = (data: FormInputs) => {
-    createOtp(data.phone)
-      .then((response) => {
-        if (response.success) {
-          setConfirmedPhone(data.phone);
-          timer.restart(response.retryDelay);
-          methods.resetField("code");
-        } else {
-          onError(response.reason || "Неизвестная ошибка");
-        }
-      })
-      .catch(handleError);
+  const onPhoneSubmit = async (data: FormInputs) => {
+    try {
+      const response = await createOtp(data.phone);
+      if (response.success) {
+        setConfirmedPhone(data.phone);
+        timer.restart(response.retryDelay);
+        methods.resetField("code");
+      } else {
+        onError(response.reason || "Неизвестная ошибка");
+      }
+    } catch (error) {
+      handleError(error);
+    }
   };
 
-  const onRetry = () => {
+  const onRetry = async () => {
     if (!confirmedPhone) return;
-    createOtp(confirmedPhone)
-      .then((response) => {
-        if (response.success) {
-          timer.restart(response.retryDelay);
-        } else {
-          onError(response.reason || "Неизвестная ошибка");
-        }
-      })
-      .catch(handleError);
+    try {
+      const response = await createOtp(confirmedPhone);
+      if (response.success) {
+        timer.restart(response.retryDelay);
+      } else {
+        onError(response.reason || "Неизвестная ошибка");
+      }
+    } catch (error) {
+      handleError(error);
+    }
   };
 
-  const onOtpSubmit = (data: FormInputs) => {
-    signIn(data.code, data.phone)
-      .then((response) => {
-        if (response.success && "token" in response) {
-          onSuccess(response.token);
-        } else {
-          onError(response.reason || "Неизвестная ошибка");
-        }
-      })
-      .catch(handleError);
+  const onOtpSubmit = async (data: FormInputs) => {
+    try {
+      const response = await signIn(data.code, data.phone);
+      if (response.success && "token" in response) {
+        onSuccess(response.token);
+      } else {
+        onError(response.reason || "Неизвестная ошибка");
+      }
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   return (
