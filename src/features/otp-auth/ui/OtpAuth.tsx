@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Stack, Title } from "@mantine/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { useTimer } from "@/shared/lib/useTimer";
@@ -35,6 +35,12 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
   });
   const timer = useTimer(0);
 
+  useEffect(() => {
+    // We need to request new OTP for a new phone number
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStep("request");
+  }, [phone, setStep]);
+
   const handleError = (error: unknown) => {
     if (error instanceof Error) {
       onError(error.message);
@@ -49,6 +55,7 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
       if (response.success) {
         timer.restart(response.retryDelay);
         setStep("confirm");
+        methods.resetField("code");
       } else {
         onError(response.reason || "Неизвестная ошибка");
       }
