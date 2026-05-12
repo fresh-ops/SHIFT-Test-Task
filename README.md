@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# Тестовое задание ШИФТ Лаб
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Использованные технологии
 
-Currently, two official plugins are available:
+- **Сборщик**: Vite
+- **UI**: Mantine
+- **Формы**: React Hook Form
+- **Валидация**: Zod
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Архитектура
 
-## React Compiler
+Используется упрощённая модель FSD
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `App.tsx` - точка композиции и монтирования провайдеров
+- `pages` - расположение страниц
+- `features` - готовые пользовательские сценарии
+- `shared` - переиспользуемые компоненты
 
-## Expanding the ESLint configuration
+## Валидация данных
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Основная валидация происходит с помощью Zod
 
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
+Дополнительно ввод пользователя фильтруется на уровне UI:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- ввод телефона - кастомный компонент PhoneInput
+- ввод OTP кодa - MaskInput из Mantine
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+## Запуск проекта
+
+### Тестовый режим
+
+```bash
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Превью
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
-
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```bash
+pnpm install
+pnpm build
+pnpm preview
 ```
