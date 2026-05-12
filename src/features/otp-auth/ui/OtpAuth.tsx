@@ -1,3 +1,4 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Stack, Title } from "@mantine/core";
 import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
@@ -5,7 +6,12 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTimer } from "@/shared/lib/useTimer";
 
 import { createOtp, signIn } from "../api";
-import { type AuthStep, type FormInputs } from "../models/types";
+import {
+  type AuthStep,
+  createFormValidator,
+  type FormInput,
+  type FormOutput,
+} from "../models/types";
 import { ConfirmForm } from "./ConfirmForm";
 import { RequestForm } from "./RequestForm";
 
@@ -15,13 +21,18 @@ export interface OtpAuthProps {
 }
 
 export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
-  const methods = useForm<FormInputs>();
-  const [confirmedPhone, setConfirmedPhone] = useState<string | undefined>(undefined);
-  const phone = useWatch({
-    control: methods.control,
-    name: "phone",
+  const [step, setStep] = useState<AuthStep>("request");
+  const methods = useForm<FormInput, unknown, FormOutput>({
+    resolver: zodResolver(createFormValidator(step)),
+    defaultValues: {
+      phone: "",
+      code: "",
+    },
   });
-  const step: AuthStep = confirmedPhone && confirmedPhone === phone ? "confirm" : "request";
+  const phone = useWatch({
+    name: "phone",
+    control: methods.control,
+  });
   const timer = useTimer(0);
 
   const handleError = (error: unknown) => {
@@ -32,13 +43,12 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
     }
   };
 
-  const onPhoneSubmit = async (data: FormInputs) => {
+  const onPhoneSubmit = async (data: FormOutput) => {
     try {
       const response = await createOtp(data.phone);
       if (response.success) {
-        setConfirmedPhone(data.phone);
         timer.restart(response.retryDelay);
-        methods.resetField("code");
+        setStep("confirm");
       } else {
         onError(response.reason || "Неизвестная ошибка");
       }
@@ -48,9 +58,8 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
   };
 
   const onRetry = async () => {
-    if (!confirmedPhone) return;
     try {
-      const response = await createOtp(confirmedPhone);
+      const response = await createOtp(phone);
       if (response.success) {
         timer.restart(response.retryDelay);
       } else {
@@ -61,7 +70,7 @@ export const OtpAuth: React.FC<OtpAuthProps> = ({ onSuccess, onError }) => {
     }
   };
 
-  const onOtpSubmit = async (data: FormInputs) => {
+  const onOtpSubmit = async (data: FormOutput) => {
     try {
       const response = await signIn(data.code, data.phone);
       if (response.success && "token" in response) {

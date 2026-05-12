@@ -4,12 +4,12 @@ import { useFormContext } from "react-hook-form";
 import { type Timer } from "@/shared/lib/useTimer";
 import { PhoneInput } from "@/shared/ui/PhoneInput";
 
-import { type FormInputs } from "../models/types";
+import { type FormInput, type FormOutput } from "../models/types";
 
 export interface ConfirmFormProps {
   retryTimer: Timer;
   onRetry: () => void;
-  onSubmit: (data: FormInputs) => void;
+  onSubmit: (data: FormOutput) => void;
 }
 
 export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, onSubmit }) => {
@@ -18,25 +18,15 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, o
     handleSubmit,
     control,
     formState: { errors },
-  } = useFormContext<FormInputs>();
+  } = useFormContext<FormInput, unknown, FormOutput>();
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack gap="md">
         <Text>Введите проверочный код для входа в личный кабинет</Text>
-        <PhoneInput
-          name="phone"
-          control={control}
-          rules={{ required: "Поле является обязательным" }}
-        />
+        <PhoneInput name="phone" control={control} />
         <TextInput
-          {...register("code", {
-            required: "Код должен содержать 6 цифр",
-            minLength: {
-              value: 6,
-              message: "Код должен содержать 6 цифр",
-            },
-          })}
+          {...register("code")}
           placeholder="Проверочный код"
           type="number"
           error={errors.code && errors.code.message}

@@ -1,9 +1,20 @@
 import { TextInput } from "@mantine/core";
-import { useController, type UseControllerProps } from "react-hook-form";
+import {
+  type FieldValues,
+  type Path,
+  useController,
+  type UseControllerProps,
+} from "react-hook-form";
 
-type PhoneInputProps<T extends object> = UseControllerProps<T> & {};
+type PhoneInputProps<
+  TFieldValues extends FieldValues,
+  TTransformedValues extends FieldValues = TFieldValues,
+> = UseControllerProps<TFieldValues, Path<TFieldValues>, TTransformedValues> & {};
 
-export function PhoneInput<T extends object>({ ...props }: PhoneInputProps<T>) {
+export function PhoneInput<
+  TFieldValues extends FieldValues,
+  TTransformedValues extends FieldValues = TFieldValues,
+>({ ...props }: PhoneInputProps<TFieldValues, TTransformedValues>) {
   const {
     field,
     fieldState: { error },
