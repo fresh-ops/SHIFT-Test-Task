@@ -1,4 +1,4 @@
-import { Button, Stack, Text, TextInput } from "@mantine/core";
+import { Button, MaskInput, Stack, Text } from "@mantine/core";
 import { useFormContext } from "react-hook-form";
 
 import { type Timer } from "@/shared/lib/useTimer";
@@ -25,10 +25,10 @@ export const ConfirmForm: React.FC<ConfirmFormProps> = ({ retryTimer, onRetry, o
       <Stack gap="md">
         <Text>Введите проверочный код для входа в личный кабинет</Text>
         <PhoneInput name="phone" control={control} />
-        <TextInput
+        <MaskInput
           {...register("code")}
           placeholder="Проверочный код"
-          type="number"
+          mask="999999"
           error={errors.code && errors.code.message}
         />
         <Button type="submit">Войти</Button>
